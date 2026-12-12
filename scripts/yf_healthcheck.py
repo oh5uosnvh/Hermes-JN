@@ -130,7 +130,11 @@ def check_frontmatter(root):
     broken = 0
     for path in paths:
         try:
-            match = re.match(r'^---\s*\n(.*?)\n---', path.read_text(encoding='utf-8'), re.S)
+            text = path.read_text(encoding='utf-8')
+            # Leading blank lines / BOM are tolerated: some imported skill packs
+            # start with an empty first line. The frontmatter itself stays strict.
+            text = text.lstrip('\ufeff\r\n\t ')
+            match = re.match(r'^---\s*\n(.*?)\n---', text, re.S)
             data = yaml.safe_load(match.group(1)) if match else None
             if not isinstance(data, dict) or not str(data.get('description', '')).strip():
                 broken += 1
